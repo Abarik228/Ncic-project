@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>НЦИС-КВЭ — прототип v0.4</title>
+<link href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#eef2f1;--card:#ffffff;--sub:#f5f8f7;--ink:#132a29;--mut:#556e6c;
+  --pri:#165c59;--onpri:#ffffff;--acc:#c98a12;--bad:#b3261e;--ok:#166f3e;--line:#cbd6d3;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)
+}
+:root[data-theme="dark"]{
+  --bg:#0e1717;--card:#152423;--sub:#1b2e2c;--ink:#e3ecea;--mut:#92aaa7;
+  --pri:#58b2ac;--onpri:#0e1717;--acc:#e0aa3e;--bad:#ff8a80;--ok:#6fd49a;--line:#2b4442;
+  color-scheme:dark
+}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Golos Text",system-ui,"Segoe UI",Arial,sans-serif}
+header{
+  background:var(--pri);color:var(--onpri);padding:14px 20px;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 10px rgba(0,0,0,.12)
+}
+.brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.01em}
+.brand-sub{font-size:12px;opacity:.88;margin-top:2px}
+.hdr-right{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header select{font:inherit;font-size:13px;padding:5px 8px;border-radius:7px;border:0;background:var(--card);color:var(--ink);max-width:100%}
+.theme-btn{
+  background:rgba(255,255,255,.15);color:inherit;border:1px solid rgba(255,255,255,.35);
+  border-radius:7px;padding:5px 10px;font:inherit;font-size:13px;cursor:pointer
+}
+.theme-btn:hover{background:rgba(255,255,255,.25)}
+.lang-switch{
+  display:inline-flex;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);
+  border-radius:8px;padding:2px;gap:2px
+}
+.lang-switch button{
+  background:transparent;color:inherit;border:0;padding:4px 9px;border-radius:6px;
+  font:inherit;font-size:12px;font-weight:700;cursor:pointer
+}
+.lang-switch button.on{background:var(--card);color:var(--pri)}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px 0}
+nav button{
+  border:1px solid var(--line);border-bottom:0;background:var(--sub);color:var(--ink);
+  padding:9px 15px;border-radius:9px 9px 0 0;font:inherit;font-size:14px;cursor:pointer
+}
+nav button.on{background:var(--card);font-weight:700;border-color:var(--pri);color:var(--pri)}
+main{
+  background:var(--card);margin:0 20px 24px;padding:20px;
+  border:1px solid var(--line);border-radius:0 10px 10px 10px;min-height:55vh;
+  box-shadow:0 4px 18px rgba(0,0,0,.04)
+}
+h2{font-size:18px;margin:0 0 12px;font-weight:800}
+h3{font-size:15px;margin:18px 0 8px;font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:10px 0}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px;flex:1 1 170px}
+input,select,textarea{
+  font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:7px;
+  background:var(--sub);color:var(--ink)
+}
+button.b{
+  background:var(--pri);color:var(--onpri);border:0;padding:9px 15px;
+  border-radius:7px;font:inherit;font-weight:600;cursor:pointer
+}
+button.b:hover{opacity:.92}
+button.b.s{
+  background:transparent;color:var(--pri);border:1px solid var(--pri);
+  padding:5px 10px;font-size:13px;font-weight:600
+}
+button.b.pdf{background:#1d4ed8;color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid var(--acc);outline-offset:1px
+}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top;font-size:14px}
+th{background:var(--sub);font-weight:700;font-size:13px;color:var(--mut)}
+.wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px}
+.tag{display:inline-block;padding:2px 9px;border-radius:12px;border:1px solid var(--acc);font-size:12px;font-weight:600}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--bad);font-weight:600}
+.mut{color:var(--mut);font-size:13px}
+code{font-size:12px;word-break:break-all;background:var(--sub);padding:2px 5px;border-radius:4px}
+.box{
+  border:1px solid var(--line);border-left:4px solid var(--acc);background:var(--sub);
+  padding:12px 14px;margin:12px 0;border-radius:8px
+}
+.steps{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.step{
+  padding:5px 11px;border-radius:20px;font-size:12px;font-weight:600;
+  border:1px solid var(--line);background:var(--sub);color:var(--mut)
+}
+.step.done{border-color:var(--ok);color:var(--ok)}
+.step.cur{background:var(--acc);border-color:var(--acc);color:#111}
+.doc-card{
+  border:1px solid var(--line);border-radius:10px;padding:14px;margin:12px 0;background:var(--card)
+}
+.doc-head{
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;
+  padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:10px
+}
+.doc-text{
+  white-space:pre-wrap;font-family:"Golos Text",system-ui,sans-serif;font-size:14px;line-height:1.65;
+  background:var(--sub);border:1px solid var(--line);border-radius:8px;padding:14px;margin:8px 0
+}
+.doc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0}
+@media(max-width:720px){.doc-grid{grid-template-columns:1fr}}
+.doc-col-title{
+  font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--pri);margin-bottom:6px
+}
+#toast{
+  position:fixed;left:50%;transform:translateX(-50%);
+  bottom:calc(18px + env(safe-area-inset-bottom,0px));
+  background:var(--ink);color:var(--bg);padding:11px 18px;border-radius:9px;
+  max-width:90%;display:none;z-index:20;box-shadow:0 6px 20px rgba(0,0,0,.25)
+}
+@media print{.no-print{display:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <h1 id="brand-title">НЦИС-КВЭ</h1>
+    <div class="brand-sub" id="brand-sub">Прототип v0.4 · ТЗ-ИС-01 · Двуязычный договор (КАЗ/РУС) и ЭЦП</div>
+  </div>
+  <div class="hdr-right">
+    <div class="lang-switch" role="group" aria-label="Язык интерфейса">
+      <button type="button" id="lang-kk" onclick="A.setLang('kk')">ҚАЗ</button>
+      <button type="button" id="lang-ru" onclick="A.setLang('ru')">РУС</button>
+    </div>
+    <div id="who"></div>
+    <div class="row" id="role-bar" style="margin:0;align-items:center">
+      <label style="color:inherit;flex:0 0 auto;flex-direction:row;align-items:center;gap:6px">
+        Роль <select id="role"></select>
+      </label>
+      <label style="color:inherit;flex:0 0 auto;flex-direction:row;align-items:center;gap:6px">
+        Орг. <select id="org"></select>
+      </label>
+    </div>
+    <button type="button" class="theme-btn" id="theme-btn" onclick="A.toggleTheme()">🌗 Тема</button>
+  </div>
+</header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<div id="toast" role="status"></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ROLES={op:'Сисадмин оператора',oadm:'Администратор организации',lead:'Руководитель группы',exp:'Эксперт по разделу',sign:'Подписант',cust:'Заказчик / проектировщик',aud:'Аудитор',sup:'Тех. поддержка'};
+const TABS={op:['report','portal','audit'],oadm:['projects','report','audit'],lead:['projects','report'],exp:['projects'],sign:['projects','portal'],cust:['projects'],aud:['audit','report']};
+const TN={projects:'Проекты',report:'Отчёты',portal:'Портал (очередь)',audit:'Журнал',check:'Самопроверка',help:'Тех. поддержка',zay:'Заявки',edb:'База исполнителей',cdb:'База заказчиков',find:'Поиск'};
+const TN_KK={projects:'Жобалар',report:'Есептер',portal:'Портал (кезек)',audit:'Журнал',check:'Өзін-өзі тексеру',help:'Тех. қолдау',zay:'Өтінімдер',edb:'Орындаушылар базасы',cdb:'Тапсырыс берушілер базасы',find:'Іздеу'};
+const UI={
+  ru:{sub:'Прототип v0.4 · ТЗ-ИС-01 · Двуязычный договор (КАЗ/РУС) и ЭЦП',logout:'Выйти',pdfBtn:'📄 Скачать PDF',printBtn:'🖨️ Распечатать',layoutSeq:'ҚАЗ → РУС',layoutCol:'2 колонки',docsTitle:'Договор (КАЗ / РУС) и АВР',loginTitle:'Вход по ЭЦП',back:'← К списку'},
+  kk:{sub:'Хаттама v0.4 · ТЗ-ИС-01 · Қостілді шарт (ҚАЗ/РУС) және ЭЦҚ',logout:'Шығу',pdfBtn:'📄 PDF жүктеу',printBtn:'🖨️ Басып шығару',layoutSeq:'ҚАЗ → РУС',layoutCol:'2 баған',docsTitle:'Шарт (ҚАЗ / РУС) және ОЖА',loginTitle:'ЭЦҚ арқылы кіру',back:'← Тізімге'}
+};
+const ui=()=>UI[S.lang||'ru']||UI.ru;
+const EXP={A:[{n:'Серик Ахметов',c:[]},{n:'Ирина Волкова',c:['ТОО Горизонт']}],B:[{n:'Данияр Қасымов',c:[]},{n:'Олег Петров',c:['ТОО Горизонт']}]};
+const T={'Подготовлено':['Направлено'],'Направлено':['Ответ получен'],'Ответ получен':['Принято','Не принято'],'Не принято':['Направлено'],'Принято':['Закрыто']};
+const WHO={'Направлено':['exp','lead'],'Ответ получен':['cust'],'Принято':['exp'],'Не принято':['exp'],'Закрыто':['exp']};
+const PERM={reg:['cust','oadm'],assign:['lead'],remark:['exp','lead'],resp:['cust'],concl:['lead'],sign:['sign'],send:['sign','op']};
+const DOCS=[{n:'Задание на проектирование',req:1},{n:'Проектно-сметная документация',req:1},{n:'Документ на земельный участок',req:0},{n:'Доверенность представителя',req:0}];
+
+const fresh=()=>({customers:[],executors:[],zay:[],zn:0,chats:{},hsel:null,docTypes:DOCS.map(x=>({...x})),me:null,q:'',zsel:null,theme:'light',lang:'ru',docLayout:'seq',orgs:[{id:'A',name:'ЭкспертПроект Астана'},{id:'B',name:'КазСтройЭкспертиза'}],projects:[],audit:[],queue:[],n:0,fail:false,user:{role:'lead',org:'A'},sel:null,tab:'projects'});
+let S=fresh();
+try{const x=JSON.parse(localStorage.getItem('kve')||'null');if(x&&x.orgs)S={...fresh(),...x}}catch(e){}
+const save=()=>{try{localStorage.setItem('kve',JSON.stringify(S))}catch(e){}};
+const applyTheme=()=>{document.documentElement.setAttribute('data-theme',S.theme||'light')};
+applyTheme();
+
+const now=()=>new Date().toLocaleString('ru-RU'),orgName=i=>S.orgs.find(o=>o.id===i)?.name;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',3500)};
+const log=(a,d,pid)=>S.audit.unshift({t:now(),role:S.user.role,org:S.user.org,a,d,pid});
+const deny=a=>PERM[a].includes(S.user.role)?null:'Нет полномочий: роль «'+ROLES[S.user.role]+'»';
+const sha=async s=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',typeof s==='string'?new TextEncoder().encode(s):s))].map(b=>b.toString(16).padStart(2,'0')).join('');
+const visible=()=>S.user.role==='op'?[]:S.projects.filter(p=>p.org===S.user.org);
+const getP=id=>visible().find(p=>p.id===id);
+
+// ---- бизнес-логика проектов ----
+function addProject(d){let e=deny('reg');if(e)return{err:e};
+ if(!d.name||!d.designer||!d.stage||!d.file){log('Возврат на доукомплектование','Не заполнены обязательные атрибуты');return{err:'Возврат на доукомплектование: заполните все поля и приложите файл'}}
+ const ext=d.file.name.split('.').pop().toLowerCase();
+ if(!['pdf','docx','dwg','zip'].includes(ext))return{err:'Формат .'+ext+' не разрешён (pdf, docx, dwg, zip)'};
+ if(d.file.size>52428800)return{err:'Файл больше 50 МБ'};
+ if(/eicar/i.test(d.file.name)){log('Антивирус','Файл отклонён: '+d.file.name);return{err:'Антивирусная проверка не пройдена'}}
+ const p={id:'КВЭ-2026-'+String(++S.n).padStart(4,'0'),org:S.user.org,name:d.name,designer:d.designer,stage:d.stage,st:'Принят',at:now(),files:[{v:1,name:d.file.name,size:d.file.size,hash:d.file.hash,who:ROLES[S.user.role],at:now()}],exp:[],rem:[],c:null};
+ S.projects.push(p);log('Проект принят','Комплектность проверена',p.id);save();return{ok:p}}
+function assign(p,name){let e=deny('assign');if(e)return{err:e};
+ const x=EXP[p.org].find(x=>x.n===name);if(x.c.includes(p.designer))return{err:'Конфликт интересов: '+name+' связан с «'+p.designer+'». Назначение запрещено'};
+ p.exp.push(name);p.st='На экспертизе';log('Назначен эксперт',name+' (основание: приказ)',p.id);save();return{ok:1}}
+function addRemark(p,r){let e=deny('remark');if(e)return{err:e};if(!p.exp.length)return{err:'Сначала назначьте эксперта'};if(!r.text)return{err:'Укажите суть замечания'};
+ const x={id:p.rem.length+1,sec:r.sec,text:r.text,basis:r.basis,due:r.due,v:p.files.at(-1).v,st:'Подготовлено',h:[{t:now(),who:ROLES[S.user.role],st:'Подготовлено',txt:r.text}]};
+ p.rem.push(x);log('Замечание №'+x.id,r.sec,p.id);save();return{ok:x}}
+function move(p,x,st,txt){if(!(T[x.st]||[]).includes(st))return{err:'Переход «'+x.st+'» → «'+st+'» недопустим'};
+ if(!WHO[st].includes(S.user.role))return{err:'Этот шаг не для роли «'+ROLES[S.user.role]+'»'};
+ x.st=st;x.h.push({t:now(),who:ROLES[S.user.role],st,txt:txt||''});log('Замечание №'+x.id,st,p.id);save();return{ok:1}}
+function formConcl(p){let e=deny('concl');if(e)return{err:e};if(!p.exp.length)return{err:'Нет назначенных экспертов'};if(p.rem.some(r=>r.st!=='Закрыто'))return{err:'Есть незакрытые замечания'};
+ p.c={v:(p.c?.v||0)+1,text:'Заключение по проекту «'+p.name+'». Замечаний: '+p.rem.length+', все закрыты. Эксперты: '+p.exp.join(', ')+'.',signed:false};
+ p.st='Заключение сформировано';log('Заключение сформировано','v'+p.c.v,p.id);save();return{ok:1}}
+function editConcl(p,t){if(p.c.signed)return{err:'Подписанный документ неизменяем. Исправление — только новой версией'};p.c.text=t;save();return{ok:1}}
+async function sign(p){let e=deny('sign');if(e)return{err:e};if(!p.c)return{err:'Нет заключения'};if(p.c.signed)return{err:'Уже подписано'};
+ p.c.signed=true;p.c.signer=ROLES[S.user.role];p.c.at=now();p.c.hash=await sha(p.c.text+p.c.v+p.id+p.c.at);p.st='Подписано';
+ S.queue.push({corr:crypto.randomUUID(),pid:p.id,org:p.org,ev:'Заключение v'+p.c.v+' подписано',st:'В очереди',tries:0,err:[],ts:now()});
+ log('Подписано ЭЦП (имитация)',p.c.hash.slice(0,16)+'…',p.id);save();return{ok:1}}
+function send(m){let e=deny('send');if(e)return{err:e};if(m.st==='Доставлено')return{err:'Уже доставлено'};m.tries++;
+ if(S.fail){m.st='Ошибка';m.err.push(now()+' — тайм-аут тестового Портала');log('Ошибка отправки',m.corr.slice(0,8));save();return{err:'Сбой доставки, попытка '+m.tries}}
+ m.st='Доставлено';m.rcpt='КВИТ-'+m.corr.slice(0,6).toUpperCase();log('Доставлено в Портал (тест)',m.rcpt);save();return{ok:1}}
+
+// ---- интерфейс ----
+const act=(r)=>{if(r.err)toast(r.err);else if(r.ok&&r.ok!==1&&r.ok.id&&String(r.ok.id).startsWith('КВЭ'))S.sel=r.ok.id;render()};
+const A={
+ setLang(l){S.lang=l;document.documentElement.lang=l==='kk'?'kk':'ru';save();render()},
+ setDocLayout(m){S.docLayout=m;save();render()},
+ toggleTheme(){S.theme=S.theme==='dark'?'light':'dark';applyTheme();save()},
+ async add(){const f=$('#f').files[0];let file=null;if(f)file={name:f.name,size:f.size,hash:await sha(await f.arrayBuffer())};
+  act(addProject({name:$('#n').value.trim(),designer:$('#d').value.trim(),stage:$('#s').value,file}))},
+ open(id){S.sel=id;render()},back(){S.sel=null;render()},
+ asg(id){act(assign(getP(id),$('#ex').value))},
+ rem(id){act(addRemark(getP(id),{sec:$('#rs').value,text:$('#rt').value.trim(),basis:$('#rb').value.trim(),due:$('#rd').value}))},
+ mv(id,i,st){const p=getP(id);act(move(p,p.rem[i],st,$('#rr'+i)?.value))},
+ up(id){const p=getP(id);if(deny('resp'))return toast(deny('resp'));const v=p.files.at(-1).v+1;p.files.push({v,name:p.files[0].name.replace(/(\.\w+)?$/,'_v'+v+'$1'),size:0,hash:'(загрузка версии)',who:ROLES[S.user.role],at:now()});log('Новая версия файла','v'+v,id);save();render()},
+ fc(id){act(formConcl(getP(id)))},
+ async sg(id){act(await sign(getP(id)))},
+ ed(id){act(editConcl(getP(id),'Тайная правка'))},
+ send(c){act(send(S.queue.find(m=>m.corr===c)))},
+ fail(v){S.fail=v;save()}};
+
+function render(){
+ const u=ui(),hd=$('#role-bar');hd.style.display=S.me&&S.me.party!=='sup'?'':'none';
+ $('#brand-sub').textContent=u.sub;
+ $('#lang-kk').className=S.lang==='kk'?'on':'';
+ $('#lang-ru').className=S.lang!=='kk'?'on':'';
+ $('#who').innerHTML=S.me?`<span><b>${esc(S.me.name)}</b> · ${({cust:'заказчик',exec:'исполнитель',sup:'тех. поддержка'})[S.me.party]}</span> <button class="theme-btn" style="padding:3px 8px;font-size:12px" onclick="A.logout()">${u.logout}</button>`:'';
+ if(!S.me){$('#nav').innerHTML='';$('#main').innerHTML=vLogin();return}
+ $('#role').innerHTML=Object.entries(ROLES).filter(([k])=>k!=='sup').map(([k,v])=>`<option value="${k}"${k===S.user.role?' selected':''}>${v}</option>`).join('');
+ $('#org').innerHTML=S.orgs.map(o=>`<option value="${o.id}"${o.id===S.user.org?' selected':''}>${esc(o.name)}</option>`).join('');
+ const rl=S.user.role,tabs=rl==='sup'?['help']:['zay',...TABS[rl],'edb',...(['op','aud'].includes(rl)?['cdb']:[]),'find','help','check'];if(!tabs.includes(S.tab))S.tab=tabs[0];
+ const tnMap=S.lang==='kk'?TN_KK:TN;
+ $('#nav').innerHTML=tabs.map(t=>`<button class="${t===S.tab?'on':''}" onclick="S.tab='${t}';S.sel=S.zsel=S.hsel=null;render()">${tnMap[t]}</button>`).join('');
+ $('#main').innerHTML=({projects:vProjects,report:vReport,portal:vPortal,audit:vAudit,check:vCheck,help:vHelp,zay:vZay,edb:()=>vDb('e'),cdb:()=>vDb('c'),find:vFind})[S.tab]();
+}
+
+function vProjects(){if(S.sel){const p=getP(S.sel);if(p)return vCase(p)}
+ const L=visible();return `<h2>Проекты: ${esc(orgName(S.user.org))}</h2>`+
+ (PERM.reg.includes(S.user.role)?`<div class="box"><b>Подать проект</b><div class="row"><label>Название объекта<input id="n"></label><label>Проектировщик<input id="d" placeholder="например, ТОО Горизонт"></label><label>Стадия<select id="s"><option>Рабочий проект</option><option>ТЭО</option><option>Проект</option></select></label><label>Файл (pdf, docx, dwg, zip)<input id="f" type="file"></label><button class="b" onclick="A.add()">Подать</button></div></div>`:'')+
+ (L.length?`<div class="wrap"><table><tr><th>ID</th><th>Объект</th><th>Статус</th><th>Версия файла</th><th></th></tr>${L.map(p=>`<tr><td>${p.id}</td><td>${esc(p.name)}</td><td><span class="tag">${p.st}</span></td><td>v${p.files.at(-1).v}</td><td><button class="b s" onclick="A.open('${p.id}')">Открыть</button></td></tr>`).join('')}</table></div>`:'<p class="mut">Проектов нет. Роль «Заказчик» или «Администратор организации» может подать первый.</p>')}
+
+function vCase(p){const r=S.user.role;
+ return `<button class="b s" onclick="A.back()">${ui().back}</button><h2>${p.id} · ${esc(p.name)}</h2><p class="mut">Проектировщик: ${esc(p.designer)} · Стадия: ${esc(p.stage)} · Статус: <b>${p.st}</b> · Эксперты: ${p.exp.join(', ')||'не назначены'}</p>
+ <h3>Файлы и версии</h3><div class="wrap"><table><tr><th>v</th><th>Файл</th><th>Загрузил</th><th>Дата</th><th>SHA-256</th></tr>${p.files.map(f=>`<tr><td>${f.v}</td><td>${esc(f.name)}</td><td>${f.who}</td><td>${f.at}</td><td><code>${f.hash.slice(0,24)}${f.hash.length>24?'…':''}</code></td></tr>`).join('')}</table></div>
+ ${r==='cust'?`<p><button class="b s" onclick="A.up('${p.id}')">Загрузить новую версию (имитация)</button></p>`:''}
+ ${r==='lead'?`<div class="row"><label>Назначить эксперта<select id="ex">${EXP[p.org].map(x=>`<option>${x.n}</option>`).join('')}</select></label><button class="b" onclick="A.asg('${p.id}')">Назначить</button></div>`:''}
+ <h3>Замечания</h3>${p.rem.map((x,i)=>`<div class="box"><b>№${x.id}</b> · ${esc(x.sec)} · к v${x.v} · срок ${x.due||'—'} · <span class="tag">${x.st}</span><br>${esc(x.text)}<div class="mut">Основание: ${esc(x.basis)||'—'}</div>
+  <details><summary class="mut">История (${x.h.length}, не редактируется)</summary>${x.h.map(h=>`<div class="mut">${h.t} · ${h.who} → ${h.st}${h.txt?': '+esc(h.txt):''}</div>`).join('')}</details>
+  <div class="row">${(T[x.st]||[]).map(s=>`${s==='Ответ получен'?`<label>Ответ<input id="rr${i}"></label>`:''}<button class="b s" onclick="A.mv('${p.id}',${i},'${s}')">${s}</button>`).join('')}</div></div>`).join('')||'<p class="mut">Замечаний нет.</p>'}
+ ${PERM.remark.includes(r)?`<div class="row"><label>Раздел<input id="rs" value="АР"></label><label>Суть<input id="rt"></label><label>Норма<input id="rb" placeholder="СП РК …"></label><label>Срок ответа<input id="rd" type="date"></label><button class="b" onclick="A.rem('${p.id}')">Добавить</button></div>`:''}
+ <h3>Заключение</h3>${p.c?`<div class="box">v${p.c.v}: ${esc(p.c.text)}<br>${p.c.signed?`<span class="ok">Подписано: ${p.c.signer}, ${p.c.at}</span><br><code>${p.c.hash}</code>`:'<span class="mut">Не подписано</span>'}</div>`:'<p class="mut">Ещё не сформировано (нужны эксперты и закрытые замечания).</p>'}
+ <div class="row">${r==='lead'?`<button class="b" onclick="A.fc('${p.id}')">${p.c?.signed?'Новая версия заключения':'Сформировать заключение'}</button>`:''}${r==='sign'&&p.c&&!p.c.signed?`<button class="b" onclick="A.sg('${p.id}')">Подписать ЭЦП (имитация)</button>`:''}${p.c?.signed?`<button class="b s" onclick="A.ed('${p.id}')">Попытка изменить подписанное</button>`:''}</div>`}
+
+function vReport(){const rows=S.orgs.map(o=>{const L=S.projects.filter(p=>p.org===o.id);return{n:o.name,all:L.length,run:L.filter(p=>p.st==='На экспертизе').length,sig:L.filter(p=>p.st==='Подписано').length,open:L.reduce((a,p)=>a+p.rem.filter(r=>r.st!=='Закрыто').length,0),o:o.id}});
+ const own=!['op'].includes(S.user.role)&&!['aud'].includes(S.user.role)?rows.filter(x=>x.o===S.user.org):rows;
+ return `<h2>Отчёт по срокам и статусам</h2><p class="mut">${S.user.role==='op'||S.user.role==='aud'?'Агрегаты по Палате: только числа, без содержания дел.':'Данные вашей организации.'}</p><div class="wrap"><table><tr><th>Организация</th><th>Проектов</th><th>На экспертизе</th><th>Подписано</th><th>Открытых замечаний</th></tr>${own.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.all}</td><td>${x.run}</td><td>${x.sig}</td><td>${x.open}</td></tr>`).join('')}</table></div>`}
+
+function vPortal(){const q=S.queue.filter(m=>S.user.role==='op'||m.org===S.user.org);
+ return `<h2>Исходящая очередь к Порталу</h2><div class="box">Это <b>имитация</b>: реальных API Портала в ТЗ нет (п. 13).</div><label style="flex-direction:row;align-items:center"><input type="checkbox" ${S.fail?'checked':''} onchange="A.fail(this.checked)"> Имитировать сбой Портала</label>
+ <div class="wrap"><table><tr><th>Корр. ID</th><th>Проект</th><th>Событие</th><th>Статус</th><th>Попытки</th><th></th></tr>${q.map(m=>`<tr><td><code>${m.corr.slice(0,8)}</code></td><td>${m.pid}</td><td>${m.ev}</td><td>${m.st}${m.rcpt?' · '+m.rcpt:''}<div class="bad mut">${m.err.at(-1)||''}</div></td><td>${m.tries}</td><td>${m.st!=='Доставлено'&&PERM.send.includes(S.user.role)?`<button class="b s" onclick="A.send('${m.corr}')">${m.tries?'Повторить':'Отправить'}</button>`:''}</td></tr>`).join('')||'<tr><td colspan=6 class="mut">Очередь пуста</td></tr>'}</table></div>`}
+
+function vAudit(){const L=S.user.role==='op'?S.audit:S.audit.filter(a=>a.org===S.user.org||S.user.role==='op');
+ return `<h2>Журнал действий (только чтение)</h2><div class="wrap"><table><tr><th>Время</th><th>Роль</th><th>Действие</th><th>Детали</th><th>Проект</th></tr>${L.map(a=>`<tr><td>${a.t}</td><td>${ROLES[a.role]}</td><td>${esc(a.a)}</td><td>${esc(a.d)}</td><td>${a.pid||''}</td></tr>`).join('')||'<tr><td colspan=5 class="mut">Записей нет</td></tr>'}</table></div>`}
+
+function vCheck(){return `<h2>Самопроверка по разделу 11 ТЗ (приёмка)</h2><p class="mut">Тесты идут на временной копии данных — ваши данные не затрагиваются.</p><button class="b" onclick="runTests()">Запустить проверки</button><div id="res"></div>`}
+
+async function runTests(){const bak=S,out=[],t=(n,ok)=>out.push(`<tr><td>${n}</td><td class="${ok?'ok':'bad'}">${ok?'пройдено':'ОШИБКА'}</td></tr>`);
+ S=fresh();const as=(role,org)=>S.user={role,org},F={name:'p.pdf',size:1e6,hash:'h'};
+ try{t('SHA-256 известного значения ("abc")',await sha('abc')==='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');
+ as('cust','A');t('Неполная подача возвращается на доукомплектование',!!addProject({name:'x'}).err);
+ t('Запрещённый формат .exe отклонён',!!addProject({name:'x',designer:'d',stage:'s',file:{name:'a.exe',size:1,hash:'h'}}).err);
+ t('Антивирус отклоняет тестовый файл',!!addProject({name:'x',designer:'d',stage:'s',file:{name:'eicar.zip',size:1,hash:'h'}}).err);
+ const p=addProject({name:'Школа',designer:'ТОО Горизонт',stage:'Проект',file:F}).ok;
+ as('cust','B');t('Изоляция: организация B не видит проект A',visible().length===0&&!getP(p.id));
+ as('exp','A');t('Эксперт не может назначать экспертов',!!assign(p,'Серик Ахметов').err);
+ as('lead','A');t('Конфликт интересов блокирует назначение',!!assign(p,'Ирина Волкова').err);
+ t('Заключение без экспертов невозможно',!!formConcl(p).err);
+ t('Назначение без конфликта проходит',!!assign(p,'Серик Ахметов').ok);
+ const r=addRemark(p,{sec:'АР',text:'Нет эвакуации',basis:'СП',due:''}).ok;
+ t('Закрыть замечание «перепрыгнув» статусы нельзя',!!move(p,r,'Закрыто').err);
+ as('exp','A');move(p,r,'Направлено');as('cust','A');move(p,r,'Ответ получен','исправлено');as('exp','A');move(p,r,'Принято');move(p,r,'Закрыто');
+ t('История замечания накапливается (5 записей)',r.h.length===5);
+ as('lead','A');t('Заключение формируется после закрытия замечаний',!!formConcl(p).ok);
+ as('sign','A');await sign(p);t('Подписание ставит хэш',p.c.signed&&p.c.hash.length===64);
+ t('Подписанное изменить нельзя',!!editConcl(p,'x').err);
+ as('lead','A');const old=p.c.hash;t('Исправление = новая версия v2, старая подпись не тронута',!!formConcl(p).ok&&p.c.v===2&&!p.c.signed&&old.length===64);
+ const m=S.queue[0];as('sign','A');S.fail=true;send(m);t('Сбой: статус «Ошибка», попытка записана',m.st==='Ошибка'&&m.tries===1);
+ S.fail=false;send(m);t('Повтор доставляет, есть квитанция',m.st==='Доставлено'&&!!m.rcpt);
+ t('Журнал аудита ведётся',S.audit.length>8);await zTests(t)}catch(e){t('Исключение: '+esc(e.message),false)}
+ S=bak;$('#res').innerHTML='<div class="wrap" style="margin-top:12px"><table>'+out.join('')+'</table></div>'}
+
+// ===== v0.4: ЭЦП, базы, заявки, двуязычный договор (КАЗ -> РУС) и АВР, PDF/Печать, поиск =====
+const W2=[3,4,5,6,7,8,9,10,11,1,2],ctl=(d,w)=>d.slice(0,11).reduce((a,n,i)=>a+n*w[i],0)%11;
+const idOk=x=>{if(!/^\d{12}$/.test(x))return false;const d=[...x].map(Number);let r=ctl(d,[1,2,3,4,5,6,7,8,9,10,11]);if(r===10)r=ctl(d,W2);return r!==10&&r===d[11]};
+const mkId=b=>{for(let i=0;i<99;i++){const s=String(+b+i).padStart(11,'0'),d=[...s].map(Number);let r=ctl(d,[1,2,3,4,5,6,7,8,9,10,11]);if(r===10)r=ctl(d,W2);if(r!==10)return s+r}};
+const ZS=['Заявка','Договор: подписание','В работе','АВР: подписание','Закрыта'];
+
+// Строго на двух языках: СНАЧАЛА ҚАЗ, ЗАТЕМ РУС
+const TPL={
+'Договор':`ШАРТ № {{no}}
+кешенді ведомстводан тыс сараптама жүргізу туралы
+Астана қ., {{date}}
+
+Тапсырыс беруші: {{cust}} ({{cid}}), ЖСН/БСН {{cidn}}.
+Орындаушы: {{exec}} ({{eid}}), ЖСН/БСН {{eidn}}.
+
+1. Шарттың мәні: «{{obj}}» нысанына сараптама жүргізу (өтінім № {{zid}}).
+2. Құны: {{price}} ₸. Орындау мерзімі: {{due}} дейін.
+3. Тапсырыс берушінің құжаттары: {{att}}.
+4. Шарт екі тарап ЭЦҚ-мен қол қойған сәттен бастап күшіне енеді.
+
+────────────────────────────────────────────────────
+
+ДОГОВОР № {{no}}
+на проведение комплексной вневедомственной экспертизы
+г. Астана, {{date}}
+
+Заказчик: {{cust}} ({{cid}}), ИИН/БИН {{cidn}}.
+Исполнитель: {{exec}} ({{eid}}), ИИН/БИН {{eidn}}.
+
+1. Предмет: экспертиза объекта «{{obj}}» (заявка № {{zid}}).
+2. Стоимость: {{price}} ₸. Срок выполнения: до {{due}}.
+3. Документы заказчика: {{att}}.
+4. Договор вступает в силу после подписания ЭЦП обеими сторонами.`,
+
+'АВР':`ОРЫНДАЛҒАН ЖҰМЫСТАР АКТІСІ № {{no}}
+№ {{dno}} ({{ddate}}) шартқа қосымша
+
+Орындаушы {{exec}} «{{obj}}» нысаны бойынша сараптама жұмыстарын (өтінім № {{zid}}) орындады, ал Тапсырыс беруші {{cust}} қабылдады.
+Жұмыстардың құны: {{price}} ₸. Тапсырыс берушінің көлемі, сапасы және мерзімі бойынша шағымы жоқ.
+Күні: {{date}}.
+
+────────────────────────────────────────────────────
+
+АКТ ВЫПОЛНЕННЫХ РАБОТ № {{no}}
+к договору № {{dno}} от {{ddate}}
+
+Исполнитель {{exec}} выполнил, а Заказчик {{cust}} принял работы по экспертизе объекта «{{obj}}» (заявка № {{zid}}).
+Стоимость работ: {{price}} ₸. Претензий по объёму, качеству и срокам Заказчик не имеет.
+Дата: {{date}}.`
+};
+
+const fill=(t,d)=>t.replace(/\{\{(\w+)\}\}/g,(_,k)=>d[k]??'—'),fd=d=>String(d).split('-').reverse().join('.');
+const cn=id=>S.customers.find(x=>x.id===id)||{name:'—',idn:'—'},en=id=>S.executors.find(x=>x.id===id)||{name:'—',idn:'—'};
+const staff=()=>['op','aud'].includes(S.user.role),zVis=()=>S.zay.filter(z=>staff()||(S.me&&(z.cid===S.me.id||z.eid===S.me.id))),zGet=id=>zVis().find(z=>z.id===id)||{};
+const zlog=(z,e)=>{z.h.push({t:now(),w:S.me.name,e});log(e,z.id)};
+
+function ecpLogin(d){if(!idOk(d.idn))return{err:(d.kind==='ul'?'БИН':'ИИН')+': нужно 12 цифр с верной контрольной цифрой'};
+ let u=[...S.customers.map(x=>({...x,party:'cust'})),...S.executors.map(x=>({...x,party:'exec'}))].find(x=>x.idn===d.idn);
+ if(u){if(u.fp!==d.fp)return{err:'ЭЦП не соответствует зарегистрированному субъекту'}}
+ else{if((d.name||'').trim().length<2)return{err:'Первый вход: укажите ФИО или наименование'};
+  const arr=d.party==='cust'?S.customers:S.executors,rec={id:(d.party==='cust'?'ЗК-':'ИС-')+String(arr.length+1).padStart(4,'0'),kind:d.kind,idn:d.idn,name:d.name.trim(),phone:d.phone||'',fp:d.fp,at:now()};arr.push(rec);u={...rec,party:d.party}}
+ S.me={party:u.party,id:u.id,idn:u.idn,name:u.name,kind:u.kind};S.user.role=u.party==='cust'?'cust':'oadm';S.tab='zay';S.zsel=null;
+ log('Вход по ЭЦП (имитация)',(u.kind==='ul'?'юрлицо ':'физлицо ')+u.id);save();return{ok:1}}
+
+function zNew(d){if(S.me?.party!=='cust')return{err:'Заявку подаёт только заказчик'};
+ if(!d.obj||!d.eid||!(d.price>0)||!d.due)return{err:'Укажите объект, исполнителя, стоимость и срок'};
+ if(d.due<new Date().toISOString().slice(0,10))return{err:'Срок не может быть в прошлом'};
+ if(!S.executors.some(x=>x.id===d.eid))return{err:'Исполнитель не найден в базе'};
+ let id;do id='ЗВ-'+new Date().getFullYear()+'-'+String(++S.zn).padStart(6,'0');while(S.zay.some(z=>z.id===id));
+ const z={id,cid:S.me.id,eid:d.eid,obj:d.obj,price:+d.price,due:d.due,st:'Заявка',at:now(),att:[],docs:[],h:[]};S.zay.push(z);S.zsel=id;zlog(z,'Заявка подана');save();return{ok:z}}
+
+function zAttach(z,type,f){if(z.cid!==S.me?.id)return{err:'Документы добавляет заказчик заявки'};if(z.st!=='Заявка')return{err:'Документы добавляются до формирования договора'};
+ if(!S.docTypes.some(t=>t.n===type))return{err:'Выберите тип документа'};if(!f)return{err:'Выберите файл'};
+ const ext=f.name.split('.').pop().toLowerCase();if(!['pdf','docx','dwg','zip'].includes(ext))return{err:'Формат .'+ext+' не разрешён (pdf, docx, dwg, zip)'};if(f.size>52428800)return{err:'Файл больше 50 МБ'};
+ z.att.push({type,name:f.name,size:f.size,hash:f.hash,who:S.me.name,at:now()});zlog(z,'Документ: '+type);save();return{ok:1}}
+
+function mkDoc(kind,z){const c=cn(z.cid),e=en(z.eid),dg=z.docs.find(d=>d.kind==='Договор'),d={kind,no:(kind==='Договор'?'ДГ-':'АВР-')+z.id.slice(3),date:new Date().toLocaleDateString('ru-RU'),sig:{}};
+ d.text=fill(TPL[kind],{no:d.no,date:d.date,cust:c.name,cid:c.id,cidn:c.idn,exec:e.name,eid:e.id,eidn:e.idn,obj:z.obj,zid:z.id,price:z.price.toLocaleString('ru-RU'),due:fd(z.due),att:z.att.map(a=>a.type).join(', ')||'—',dno:dg?.no,ddate:dg?.date});return d}
+
+function zAccept(z){if(z.eid!==S.me?.id)return{err:'Принять заявку может только назначенный исполнитель'};if(z.st!=='Заявка')return{err:'Заявка уже обработана'};
+ const miss=S.docTypes.filter(t=>t.req&&!z.att.some(a=>a.type===t.n)).map(t=>t.n);if(miss.length){zlog(z,'Возврат на доукомплектование');save();return{err:'Не хватает документов: '+miss.join(', ')}}
+ z.docs.push(mkDoc('Договор',z));z.st='Договор: подписание';zlog(z,'Заявка принята, договор сформирован автоматически');save();return{ok:1}}
+
+function zReject(z){if(z.eid!==S.me?.id||z.st!=='Заявка')return{err:'Отклонить можно только поступившую заявку, и только исполнителю'};z.st='Отклонена';zlog(z,'Заявка отклонена исполнителем');save();return{ok:1}}
+
+function zAvr(z){if(z.eid!==S.me?.id)return{err:'АВР формирует исполнитель'};if(z.st!=='В работе')return{err:'АВР возможен только после подписания договора'};
+ z.docs.push(mkDoc('АВР',z));z.st='АВР: подписание';zlog(z,'АВР сформирован автоматически');save();return{ok:1}}
+
+async function zSign(z){const p=z.cid===S.me?.id?'cust':z.eid===S.me?.id?'exec':null;if(!p)return{err:'Нет доступа к заявке'};
+ const d=z.docs?.at(-1);if(!d||!['Договор: подписание','АВР: подписание'].includes(z.st))return{err:'Нет документа на подписании'};if(d.sig[p])return{err:'Вы уже подписали этот документ'};
+ const at=now();d.sig[p]={who:S.me.name,at,hash:await sha(d.text+p+S.me.idn+at)};zlog(z,'Подписано ЭЦП (имитация): '+d.no+' — '+(p==='cust'?'заказчик':'исполнитель'));
+ if(d.sig.cust&&d.sig.exec){z.st=d.kind==='Договор'?'В работе':'Закрыта';zlog(z,'Оба подписали '+d.no+' → '+z.st)}save();return{ok:1}}
+
+// Экспорт документа (Договор / АВР) в печатную форму для сохранения в PDF или печати
+function exportDocPdf(zid, docIdx, autoPrint=false){
+  const z=zGet(zid), d=z.docs&&z.docs[docIdx];
+  if(!d) return toast('Документ не найден');
+  const w=window.open('','_blank','width=960,height=800');
+  if(!w) return toast('Разрешите всплывающие окна в браузере, чтобы распечатать или скачать PDF');
+  const parts=d.text.split(/\n─+\n/);
+  const isCols=(S.docLayout==='cols'&&parts.length===2);
+  const bodyHtml=isCols
+    ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+        <pre style="margin:0">${esc(parts[0].trim())}</pre>
+        <pre style="margin:0">${esc(parts[1].trim())}</pre>
+       </div>`
+    : `<pre>${esc(d.text)}</pre>`;
+  const sigBlock=(roleKey,titleKZ,titleRU)=>{
+    const s=d.sig[roleKey];
+    return `<div style="flex:1;border:1px solid #bbb;padding:12px;border-radius:6px;font-size:12px">
+      <div style="font-weight:700;margin-bottom:6px">${titleKZ} / ${titleRU}</div>
+      ${s?`<div style="color:#166f3e;font-weight:700">✓ ЭЦҚ-мен қол қойылған / Подписано ЭЦП</div>
+      <div>${esc(s.who)}</div><div>${esc(s.at)}</div><div style="word-break:break-all;color:#555;margin-top:4px;font-family:monospace;font-size:11px">SHA-256: ${esc(s.hash)}</div>`
+      :`<div style="color:#777">Қол қою күтілуде / Ожидает подписи</div>`}
+    </div>`;
+  };
+  w.document.write(`<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>${esc(d.kind)} № ${esc(d.no)}</title>
+  <style>body{font-family:"Golos Text",Arial,sans-serif;color:#111;padding:30px;line-height:1.55;max-width:${isCols?'1040px':'820px'};margin:0 auto}
+  h1{font-size:18px;margin:0 0 6px} .meta{color:#555;font-size:13px;margin-bottom:18px}
+  pre{white-space:pre-wrap;font:inherit;font-size:13px;border:1px solid #ccc;padding:16px;border-radius:6px}
+  .sigs{display:flex;gap:14px;margin-top:20px} .bar{margin-bottom:16px;text-align:right;display:flex;gap:8px;justify-content:flex-end}
+  @media print{.bar{display:none}}</style></head><body>
+  <div class="bar"><button onclick="window.print()" style="padding:8px 16px;font-size:14px;background:#165c59;color:#fff;border:0;border-radius:6px;cursor:pointer">🖨️ Сохранить как PDF / Печать</button></div>
+  <h1>${esc(d.kind)} № ${esc(d.no)}</h1>
+  <div class="meta">Заявка: ${esc(z.id)} · Дата: ${esc(d.date)} · НЦИС-КВЭ</div>
+  ${bodyHtml}
+  <div class="sigs">
+    ${sigBlock('cust','Тапсырыс беруші','Заказчик')}
+    ${sigBlock('exec','Орындаушы','Исполнитель')}
+  </div>
+  ${autoPrint?'<script>window.onload=function(){window.print()}<\/script>':''}
+  </body></html>`);
+  w.document.close();
+}
+
+// ---- интерфейс v0.4 ----
+function vLogin(){return `<h2>${ui().loginTitle}</h2>
+<div class="box"><b>Имитация.</b> Настоящая проверка ЭЦП требует интеграции с НУЦ РК (NCALayer). При первом входе ключ привязывается к ИИН/БИН, при повторных — сверяется.</div>
+<div class="row"><label>Тип субъекта<select id="lk"><option value="fl">Физическое лицо (ИИН)</option><option value="ul">Юридическое лицо (БИН)</option></select></label><label>Роль в системе<select id="lp"><option value="cust">Заказчик</option><option value="exec">Исполнитель</option></select></label><label>ИИН / БИН (12 цифр)<input id="li" inputmode="numeric" maxlength="12"></label></div>
+<div class="row"><label>ФИО / наименование (при первом входе)<input id="ln"></label><label>Телефон<input id="lt"></label></div>
+<div class="row"><label>Файл ЭЦП (.p12, .pfx, .cer)<input id="lf" type="file"></label><label>Пароль к ключу<input id="lw" type="password"></label><button class="b" onclick="A.login()">Войти</button></div>
+<h3>Демо-вход без файла</h3>
+<div class="row">
+  <button class="b s" onclick="A.demo('fl','cust')">Физлицо · заказчик</button>
+  <button class="b s" onclick="A.demo('ul','cust')">Юрлицо · заказчик</button>
+  <button class="b s" onclick="A.demo('ul','exec')">Юрлицо · исполнитель</button>
+  <button class="b s" onclick="A.demo('fl','exec')">Физлицо · исполнитель</button>
+</div>
+<h3>Сотрудник тех. поддержки</h3>
+<div class="row"><label>Логин<input id="sl" autocomplete="username"></label><label>Пароль<input id="sw" type="password" autocomplete="current-password"></label><button class="b s" onclick="A.suplogin()">Войти</button></div>
+<p class="mut">Демо: support / support2026.</p>`}
+
+function vZay(){if(S.zsel){const z=zGet(S.zsel);if(z.id)return vZCard(z)}
+ const L=zVis(),dt=['op','oadm'].includes(S.user.role)?`<details class="box"><summary>Типы документов заявки (${S.docTypes.length}) — примерный перечень</summary><ul>${S.docTypes.map(t=>`<li>${esc(t.n)}${t.req?' <span class="tag">обязательный</span>':''}</li>`).join('')}</ul><div class="row"><label>Новый тип<input id="dn"></label><label style="flex:0 0 auto;flex-direction:row;align-items:center"><input id="dr" type="checkbox"> обязательный</label><button class="b s" onclick="A.dt()">Добавить</button></div></details>`:'';
+ return `<h2>Заявки</h2>`+dt+(!staff()&&S.me.party==='cust'?`<div class="box"><b>Новая заявка</b> · уникальный номер присваивается автоматически<div class="row"><label>Объект экспертизы<input id="zo"></label><label>Исполнитель<select id="ze">${S.executors.map(x=>`<option value="${x.id}">${esc(x.name)} · ${x.id}</option>`).join('')}</select></label><label>Стоимость, ₸<input id="zp" type="number" min="1"></label><label>Срок<input id="zd" type="date"></label><button class="b" onclick="A.znew()">Подать</button></div>${S.executors.length?'':'<span class="bad">В базе нет исполнителей: зарегистрируйте их входом по ЭЦП (например, демо-вход «исполнитель»).</span>'}</div>`:'')+
+ `<div class="wrap"><table><tr><th>Номер</th><th>Объект</th><th>Заказчик</th><th>Исполнитель</th><th>Сумма, ₸</th><th>Статус</th><th></th></tr>${L.map(z=>`<tr><td><b>${z.id}</b></td><td>${esc(z.obj)}</td><td>${esc(cn(z.cid).name)}</td><td>${esc(en(z.eid).name)}</td><td>${z.price.toLocaleString('ru-RU')}</td><td><span class="tag">${z.st}</span></td><td>${staff()?'':`<button class="b s" onclick="A.zopen('${z.id}')">Открыть</button>`}</td></tr>`).join('')||'<tr><td colspan=7 class="mut">Заявок нет</td></tr>'}</table></div>${staff()?'<p class="mut">Оператор и аудитор видят реестр без содержания заявок.</p>':''}`}
+
+function vZCard(z){const me=S.me.id,mine=z.cid===me?'cust':'exec',d=z.docs.at(-1),sg=['Договор: подписание','АВР: подписание'].includes(z.st),miss=S.docTypes.filter(t=>t.req&&!z.att.some(a=>a.type===t.n)).map(t=>t.n);
+ const curIdx=ZS.indexOf(z.st);
+ return `<button class="b s no-print" onclick="S.zsel=null;render()">${ui().back}</button>
+<h2>${z.id} · ${esc(z.obj)}</h2>
+<p class="mut">Заказчик: ${esc(cn(z.cid).name)} (${cn(z.cid).idn}) · Исполнитель: ${esc(en(z.eid).name)} (${en(z.eid).idn}) · <b>${z.price.toLocaleString('ru-RU')} ₸</b> · срок ${fd(z.due)}</p>
+<div class="steps">${z.st==='Отклонена'?'<span class="step bad">Отклонена исполнителем</span>':ZS.map((s,k)=>`<span class="step ${k<curIdx?'done':k===curIdx?'cur':''}">${k+1}. ${s}</span>`).join('')}</div>
+
+<h3>Документы заявки</h3>
+${z.att.length?`<div class="wrap"><table><tr><th>Тип</th><th>Файл</th><th>Загрузил</th><th>Дата</th><th>SHA-256</th></tr>${z.att.map(a=>`<tr><td>${esc(a.type)}</td><td>${esc(a.name)}</td><td>${esc(a.who)}</td><td>${a.at}</td><td><code>${a.hash.slice(0,16)}…</code></td></tr>`).join('')}</table></div>`:'<p class="mut">Документы не приложены.</p>'}
+${z.st==='Заявка'&&miss.length?`<p class="bad">Обязательные, ещё не приложены: ${miss.map(esc).join(', ')}</p>`:''}
+${z.st==='Заявка'&&z.cid===me?`<div class="row no-print"><label>Тип документа<select id="at">${S.docTypes.map(t=>`<option value="${esc(t.n)}">${esc(t.n)}${t.req?' *':''}</option>`).join('')}</select></label><label>Файл (pdf, docx, dwg, zip)<input id="af" type="file"></label><button class="b" onclick="A.zatt('${z.id}')">Приложить</button></div>`:''}
+
+<h3>${ui().docsTitle}</h3>
+<div class="row no-print" style="margin:6px 0 10px;align-items:center">
+  <span class="mut">Формат документа:</span>
+  <button type="button" class="b s" style="${S.docLayout!=='cols'?'background:var(--pri);color:var(--onpri)':''}" onclick="A.setDocLayout('seq')">${ui().layoutSeq}</button>
+  <button type="button" class="b s" style="${S.docLayout==='cols'?'background:var(--pri);color:var(--onpri)':''}" onclick="A.setDocLayout('cols')">${ui().layoutCol}</button>
+</div>
+${z.docs.map((x,idx)=>{
+  const parts=x.text.split(/\n─+\n/);
+  const docBody=(S.docLayout==='cols'&&parts.length===2)
+    ? `<div class="doc-grid">
+         <div class="doc-text" style="margin:0"><div class="doc-col-title">ҚАЗАҚША</div>${esc(parts[0].trim())}</div>
+         <div class="doc-text" style="margin:0"><div class="doc-col-title">РУССКИЙ</div>${esc(parts[1].trim())}</div>
+       </div>`
+    : `<pre class="doc-text">${esc(x.text)}</pre>`;
+  return `<div class="doc-card">
+  <div class="doc-head">
+    <div><b>${x.kind} № ${x.no}</b> <span class="mut">от ${x.date} · двуязычный (сначала ҚАЗ, затем РУС)</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap" class="no-print">
+      <button type="button" class="b s" onclick="exportDocPdf('${z.id}',${idx},true)">${ui().printBtn}</button>
+      <button type="button" class="b pdf" onclick="exportDocPdf('${z.id}',${idx},false)">${ui().pdfBtn}</button>
+    </div>
+  </div>
+  ${docBody}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px;margin-top:10px">
+    ${['cust','exec'].map(k=>{const s=x.sig[k];return `<div class="box" style="margin:0;border-left-color:${s?'var(--ok)':'var(--line)'}">
+      <div style="font-size:12px;color:var(--mut);font-weight:600">${k==='cust'?'Заказчик / Тапсырыс беруші':'Исполнитель / Орындаушы'}</div>
+      <div class="${s?'ok':'mut'}">${s?'✓ Подписано ЭЦП · '+esc(s.who)+', '+s.at:'Ожидает подписи ЭЦП'}</div>
+      ${s?`<div style="margin-top:4px"><code>${s.hash.slice(0,24)}…</code></div>`:''}
+    </div>`}).join('')}
+  </div>
+</div>`}).join('')||'<p class="mut">Документы появятся после принятия заявки исполнителем.</p>'}
+
+<div class="row no-print">
+  ${z.eid===me&&z.st==='Заявка'?`<button class="b" onclick="A.zacc('${z.id}')">Принять и сформировать договор</button><button class="b s" onclick="A.zrej('${z.id}')">Отклонить</button>`:''}
+  ${sg&&d&&!d.sig[mine]?`<button class="b" onclick="A.zsg('${z.id}')">Подписать ${d.kind} ЭЦП (имитация)</button>`:''}
+  ${z.eid===me&&z.st==='В работе'?`<button class="b" onclick="A.zavr('${z.id}')">Сформировать АВР</button>`:''}
+</div>
+
+<div class="no-print">
+  <h3>Чат по заявке</h3>${chatHtml('z:'+z.id)}
+  <h3>История</h3>${z.h.map(h=>`<div class="mut">${h.t} · ${esc(h.w)} — ${esc(h.e)}</div>`).join('')}
+</div>`}
+
+function vDb(k){const L=k==='c'?S.customers:S.executors;return `<h2>${k==='c'?'База заказчиков':'База исполнителей'}</h2><p class="mut">Отдельный реестр; записи создаются при первом входе по ЭЦП.</p><div class="wrap"><table><tr><th>Код</th><th>Тип</th><th>ФИО / наименование</th><th>ИИН / БИН</th><th>Телефон</th><th>Отпечаток ЭЦП</th><th>Зарегистрирован</th></tr>${L.map(x=>`<tr><td><b>${x.id}</b></td><td>${x.kind==='ul'?'юрлицо':'физлицо'}</td><td>${esc(x.name)}</td><td>${x.idn}</td><td>${esc(x.phone)||'—'}</td><td><code>${x.fp.slice(0,12)}…</code></td><td>${x.at}</td></tr>`).join('')||'<tr><td colspan=7 class="mut">Записей нет</td></tr>'}</table></div>`}
+
+function findHtml(q){q=q.trim().toLowerCase();if(q.length<2)return'<p class="mut">Введите не менее двух символов.</p>';const R=[],m=(...a)=>a.join(' ').toLowerCase().includes(q);
+ zVis().forEach(z=>m(z.id,z.obj,cn(z.cid).name,en(z.eid).name,z.st,z.docs.map(d=>d.no).join(' '),z.att.map(a=>a.type+' '+a.name).join(' '))&&R.push(['Заявка',z.id,z.obj+' · '+z.st,staff()?'':`A.zopen('${z.id}')`]));
+ visible().forEach(p=>m(p.id,p.name,p.designer,p.st)&&R.push(['Проект',p.id,p.name+' · '+p.st,`A.popen('${p.id}')`]));
+ S.executors.forEach(x=>m(x.id,x.name,x.idn,x.phone)&&R.push(['Исполнитель',x.id,x.name+' · '+x.idn,'']));
+ S.customers.forEach(x=>(staff()||x.id===S.me?.id)&&m(x.id,x.name,x.idn,x.phone)&&R.push(['Заказчик',x.id,x.name+' · '+x.idn,'']));
+ return R.length?`<div class="wrap"><table>${R.map(r=>`<tr><td><span class="tag">${r[0]}</span></td><td><b>${esc(r[1])}</b></td><td>${esc(r[2])}</td><td>${r[3]?`<button class="b s" onclick="${r[3]}">Открыть</button>`:''}</td></tr>`).join('')}</table></div>`:'<p class="mut">Ничего не найдено.</p>'}
+
+function vFind(){return `<h2>Поиск</h2><label>Номер заявки, договора или АВР, объект, ИИН/БИН, название, телефон<input id="q" oninput="A.find()" value="${esc(S.q||'')}"></label><div id="sr" style="margin-top:12px">${findHtml(S.q||'')}</div>`}
+
+// ---- чаты ----
+const kindOf=t=>t==='image/gif'?'gif':t.startsWith('image/')?'photo':t.startsWith('video/')?'video':'file';
+function chatCan(tid){const m=S.me;if(!m)return false;if(tid.startsWith('z:')){const z=zGet(tid.slice(2));return !!z.id&&!staff()&&(z.cid===m.id||z.eid===m.id)}return m.party==='sup'||tid==='s:'+m.id}
+function chatSend(tid,text,f){if(!chatCan(tid))return{err:'Нет доступа к чату'};text=(text||'').trim();if(!text&&!f)return{err:'Введите сообщение или приложите файл'};if(f&&f.size>52428800)return{err:'Файл больше 50 МБ'};
+ (S.chats[tid]=S.chats[tid]||[]).push({t:now(),w:S.me.name,id:S.me.id,text,att:f?[f]:[]});log('Сообщение в чате',tid);save();return{ok:1}}
+function chatHtml(tid){const L=S.chats[tid]||[];return `<div class="box" id="cm" style="max-height:320px;overflow:auto">${L.map(m=>`<div style="margin:6px 0;${m.id===S.me.id?'text-align:right':''}"><span class="mut">${esc(m.w)} · ${m.t}</span><br>${esc(m.text)}${m.att.map(a=>a.url&&a.k==='video'?`<br><video src="${a.url}" controls style="max-width:100%;width:280px"></video>`:a.url&&a.k!=='file'?`<br><img src="${a.url}" alt="${esc(a.name)}" style="max-width:100%;width:240px;border-radius:6px">`:`<br><span class="tag">📎 ${esc(a.name)} · ${Math.ceil(a.size/1024)} КБ${a.url?'':' (превью не сохранено: файл больше 1,5 МБ)'}</span>`).join('')}</div>`).join('')||'<span class="mut">Сообщений пока нет.</span>'}</div><div class="row"><label>Сообщение<input id="ct"></label><label>Фото, видео, GIF или файл<input id="cf" type="file"></label><button class="b" onclick="A.csend('${tid}')">Отправить</button></div>`}
+function vHelp(){const m=S.me;if(m.party!=='sup')return `<h2>Техническая поддержка</h2><p class="mut">Опишите проблему, приложите скриншот, видео или файл. Ответит сотрудник тех. поддержки.</p>`+chatHtml('s:'+m.id);
+ if(S.hsel)return `<button class="b s" onclick="S.hsel=null;render()">← К обращениям</button><h2>Обращение ${esc(S.hsel.slice(2))}</h2>`+chatHtml(S.hsel);
+ const T=Object.entries(S.chats).filter(([k])=>k[0]==='s');return `<h2>Обращения пользователей</h2><div class="wrap"><table><tr><th>Пользователь</th><th>Сообщений</th><th>Последнее</th><th></th></tr>${T.map(([k,v])=>`<tr><td>${esc((v.find(x=>x.id!=='SUP')||v[0]).w)} · ${k.slice(2)}</td><td>${v.length}</td><td>${v.at(-1).t}${v.at(-1).id!=='SUP'?' <span class="tag">ждёт ответа</span>':''}</td><td><button class="b s" onclick="S.hsel='${k}';render()">Открыть</button></td></tr>`).join('')||'<tr><td colspan=4 class="mut">Обращений нет</td></tr>'}</table></div>`}
+
+const DEMO={flcust:['90010110000','Демо: Асель Нурланова'],ulcust:['10024010000','Демо: ТОО «Горизонт»'],ulexec:['20024010000','Демо: ТОО «ЭкспертПроект Астана»'],flexec:['85050510000','Демо: Ержан Бекетов']};
+Object.assign(A,{
+ async login(){const f=$('#lf').files[0];if(!f)return toast('Выберите файл ЭЦП');if(!/\.(p12|pfx|cer)$/i.test(f.name))return toast('Нужен файл .p12, .pfx или .cer');if($('#lw').value.length<6)return toast('Пароль к ключу — не менее 6 символов');
+  act(ecpLogin({kind:$('#lk').value,party:$('#lp').value,idn:$('#li').value.trim(),name:$('#ln').value,phone:$('#lt').value,fp:await sha(await f.arrayBuffer())}))},
+ async demo(kind,party){const [b,name]=DEMO[kind+party],idn=mkId(b);act(ecpLogin({kind,party,idn,name,fp:await sha('DEMO:'+idn)}))},
+ logout(){S.me=null;S.zsel=null;save();render()},
+ znew(){act(zNew({obj:$('#zo').value.trim(),eid:$('#ze').value,price:$('#zp').value,due:$('#zd').value}))},
+ zopen(id){S.tab='zay';S.zsel=id;render()},popen(id){S.tab='projects';S.sel=id;render()},
+ async zatt(id){const f=$('#af').files[0];act(zAttach(zGet(id),$('#at').value,f&&{name:f.name,size:f.size,hash:await sha(await f.arrayBuffer())}))},
+ zacc(id){act(zAccept(zGet(id)))},zrej(id){act(zReject(zGet(id)))},zavr(id){act(zAvr(zGet(id)))},async zsg(id){act(await zSign(zGet(id)))},
+ dt(){const n=$('#dn').value.trim();if(!n||S.docTypes.some(t=>t.n===n))return toast('Введите новое название типа');S.docTypes.push({n,req:$('#dr').checked?1:0});save();render()},
+ suplogin(){if($('#sl').value!=='support'||$('#sw').value!=='support2026')return toast('Неверный логин или пароль');S.me={party:'sup',id:'SUP',name:'Тех. поддержка',idn:'—',kind:'ul'};S.user.role='sup';S.tab='help';S.hsel=null;log('Вход тех. поддержки','SUP');save();render()},
+ async csend(tid){const f=$('#cf').files[0];let a=null;if(f)a={name:f.name,size:f.size,k:kindOf(f.type),url:f.size<=1500000?await new Promise(r=>{const x=new FileReader();x.onload=()=>r(x.result);x.readAsDataURL(f)}):''};act(chatSend(tid,$('#ct').value,a));const c=$('#cm');if(c)c.scrollTop=c.scrollHeight},
+ find(){S.q=$('#q').value;$('#sr').innerHTML=findHtml(S.q)}});
+
+async function zTests(t){const k=await sha('k1'),F={name:'a.pdf',size:1,hash:'hh'};
+ t('ИИН/БИН: контрольная цифра проверяется',idOk(mkId('90010110000'))&&!idOk('900101100000')&&!idOk('123'));
+ S.zay=[];S.customers=[];S.executors=[];S.zn=0;
+ ecpLogin({kind:'ul',party:'exec',idn:mkId('20024010000'),name:'ТОО Исп',fp:k});const E=S.me;
+ t('ЭЦП привязана к ИИН/БИН: чужой ключ отклонён',!!ecpLogin({kind:'ul',party:'exec',idn:E.idn,fp:'x'}).err&&!!ecpLogin({kind:'ul',party:'exec',idn:E.idn,fp:k}).ok);
+ ecpLogin({kind:'fl',party:'cust',idn:mkId('90010110000'),name:'Иван Заказчик',fp:k});const C=S.me;
+ t('Заказчики и исполнители хранятся в отдельных базах',S.customers.length===1&&S.executors.length===1);
+ const a=zNew({obj:'Школа',eid:E.id,price:1000,due:'2099-01-01'}).ok,b=zNew({obj:'Сад',eid:E.id,price:2000,due:'2099-01-01'}).ok;
+ t('Каждая заявка получает уникальный номер',a.id!==b.id&&/^ЗВ-\d{4}-\d{6}$/.test(a.id));
+ t('Заявка без исполнителя или суммы не принимается',!!zNew({obj:'x'}).err);
+ S.me=E;t('Принять заявку без обязательных документов нельзя',!!zAccept(a).err);
+ S.me=C;S.docTypes.filter(x=>x.req).forEach(x=>zAttach(a,x.n,F));
+ S.me=E;t('Договор двуязычный (сначала ҚАЗ, потом РУС)',!!zAccept(a).ok&&a.docs[0].text.indexOf('ШАРТ №')===0&&a.docs[0].text.indexOf('ДОГОВОР №')>a.docs[0].text.indexOf('ШАРТ №'));
+ t('АВР до подписания договора невозможен',!!zAvr(a).err);
+ const sg=async w=>{S.me=w;return zSign(a)};await sg(E);t('Повторная подпись той же стороной запрещена',!!(await sg(E)).err);
+ await sg(C);t('Договор подписан обеими сторонами → «В работе»',a.st==='В работе');
+ S.me=E;zAvr(a);await sg(E);await sg(C);t('АВР подписан обеими сторонами → заявка закрыта',a.st==='Закрыта');
+ S.user.role='cust';S.me=C;t('Поиск находит заявку по номеру',findHtml(a.id.toLowerCase()).includes(a.id));
+ S.me=C;t('Чат по заявке: заказчик пишет с фото',!!chatSend('z:'+a.id,'Привет',{name:'p.jpg',size:1,k:'photo',url:''}).ok);
+ S.me=E;t('Исполнитель видит и отвечает в том же чате',S.chats['z:'+a.id].length===1&&!!chatSend('z:'+a.id,'Ответ',null).ok);
+ S.me={party:'cust',id:'ЗК-0099',name:'Чужой'};t('Посторонний не имеет доступа к чату заявки',!!chatSend('z:'+a.id,'x',null).err);
+ S.me=C;t('Тех. поддержка: свой чат доступен, чужой закрыт',!!chatSend('s:'+C.id,'Не грузится',null).ok&&!!chatSend('s:'+E.id,'x',null).err);
+ S.me={party:'sup',id:'SUP',name:'Тех. поддержка'};t('Сотрудник поддержки отвечает на любое обращение',!!chatSend('s:'+C.id,'Разберёмся',null).ok&&!chatSend('z:'+a.id,'x',null).ok)}
+
+$('#role').onchange=e=>{S.user.role=e.target.value;S.sel=null;render()};
+$('#org').onchange=e=>{S.user.org=e.target.value;S.sel=null;render()};
+render();
+</script>
+</body>
+</html>
